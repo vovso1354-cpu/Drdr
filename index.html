@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DIVE e스포츠 - KCL 리그 오브 레전드</title>
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+
+        /* Base & Reset */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #121212; /* DIVE 기본 다크 배경 */
+            color: #ffffff;
+            font-family: 'Pretendard', sans-serif;
+        }
+        ul { list-style: none; }
+        a { text-decoration: none; color: inherit; }
+
+        /* Brand Colors */
+        :root {
+            --dive-blue: #00b4ff;
+            --dive-dark: #1a1b20;
+            --border-color: #2b2d36;
+            --text-muted: #a0a5b6;
+            --svs-red: #ff4e43;
+        }
+
+        /* Global Header */
+        .global-header {
+            background-color: var(--dive-dark);
+            height: 60px;
+            display: flex;
+            align-items: center;
+            padding: 0 40px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .logo {
+            font-size: 22px;
+            font-weight: 900;
+            color: #fff;
+            letter-spacing: -0.5px;
+        }
+        .logo span { color: var(--dive-blue); }
+
+        /* GNB (종목 메뉴) */
+        .gnb {
+            background-color: var(--dive-dark);
+            padding: 0 40px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .gnb ul { display: flex; gap: 30px; height: 54px; }
+        .gnb li {
+            display: flex;
+            align-items: center;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            position: relative;
+        }
+        .gnb li.active { color: #fff; }
+        .gnb li.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: var(--dive-blue);
+        }
+
+        /* LNB (서브 메뉴) */
+        .lnb { padding: 0 40px; margin-top: 24px; }
+        .lnb ul { display: flex; gap: 28px; }
+        .lnb li {
+            font-size: 22px;
+            font-weight: 700;
+            color: #5f6373;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .lnb li:hover { color: #ddd; }
+        .lnb li.active { color: #fff; }
+
+        /* Content Area */
+        .content {
+            max-width: 1200px;
+            margin: 30px auto;
+            background-color: var(--dive-dark);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            padding: 30px;
+            min-height: 600px;
+        }
+
+        /* Tab Display Control */
+        .tab-content { display: none; animation: fadeIn 0.3s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Shared Components */
+        .section-title { font-size: 20px; font-weight: bold; margin-bottom: 20px; border-left: 4px solid var(--dive-blue); padding-left: 10px; }
+        .badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; margin-right: 8px; }
+        .bg-blue { background: var(--dive-blue); color: #000; }
+        .bg-red { background: var(--svs-red); color: #fff; }
+        .bg-gray { background: #3c3f4a; color: #fff; }
+
+        /* ---- [기록] 테이블 스타일 ---- */
+        table { width: 100%; border-collapse: collapse; text-align: center; }
+        thead th { background-color: #141517; color: var(--text-muted); font-size: 13px; padding: 14px 8px; border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); }
+        tbody td { padding: 16px 8px; font-size: 14px; border-bottom: 1px solid var(--border-color); color: #d2d6e1; }
+        tbody tr:hover { background-color: #262830; }
+        .col-team { text-align: left; }
+        .team-info { display: flex; align-items: center; gap: 12px; }
+        .team-logo { width: 30px; height: 30px; background-color: #3c3f4a; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; color: #fff; }
+        .team-name { font-weight: 600; color: #fff; font-size: 15px; }
+        .my-team-row { background-color: rgba(255, 78, 67, 0.05); }
+
+        /* ---- [뉴스] 리스트 스타일 ---- */
+        .news-list { display: flex; flex-direction: column; gap: 16px; }
+        .news-item { display: flex; justify-content: space-between; padding: 20px; background-color: #141517; border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer; transition: 0.2s; }
+        .news-item:hover { border-color: var(--dive-blue); }
+        .news-title { font-size: 18px; font-weight: bold; margin-bottom: 8px; color: #fff; }
+        .news-desc { font-size: 14px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.5; }
+        .news-meta { font-size: 12px; color: #666; }
+
+        /* ---- [일정/결과] 스타일 ---- */
+        .match-card { background: #141517; border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 15px; display: flex; align-items: center; justify-content: center; padding: 25px; }
+        .match-date { width: 150px; color: var(--text-muted); font-size: 14px; font-weight: bold; }
+        .match-teams { flex: 1; display: flex; align-items: center; justify-content: center; gap: 40px; font-size: 24px; font-weight: bold; }
+        .score { color: var(--dive-blue); padding: 0 20px; font-size: 28px; }
+        .score.lose { color: var(--svs-red); }
+
+        /* ---- [영상] 그리드 스타일 ---- */
+        .vod-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .vod-card { background: #141517; border-radius: 8px; overflow: hidden; border: 1px solid var(--border-color); cursor: pointer; }
+        .vod-card:hover { border-color: var(--dive-blue); }
+        .vod-thumb { width: 100%; height: 180px; background-color: #333; position: relative; display: flex; align-items: center; justify-content: center; color: #555; }
+        .vod-time { position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.8); padding: 4px 8px; font-size: 12px; border-radius: 4px; }
+        .vod-info { padding: 15px; }
+        .vod-title { font-size: 15px; font-weight: bold; margin-bottom: 8px; line-height: 1.4; }
+        .vod-views { font-size: 12px; color: var(--text-muted); }
+
+        /* =========================================
+           실시간 응원톡 (Floating Widget) 스타일
+           ========================================= */
+        .cheer-talk-widget {
+            position: fixed;
+            right: 30px;
+            bottom: 30px;
+            width: 320px;
+            height: 480px;
+            background-color: var(--dive-dark);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            display: flex; /* 초기 상태 flex */
+            flex-direction: column;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            z-index: 1000;
+        }
+        .cheer-header {
+            padding: 16px;
+            font-size: 16px;
+            font-weight: bold;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #141517;
+            border-radius: 12px 12px 0 0;
+        }
+        .header-title-wrap {
+            display: flex;
+            align-items: center;
+        }
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--svs-red);
+            border-radius: 50%;
+            margin-left: 8px;
+            animation: blink 1.5s infinite;
+        }
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 20px;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .close-btn:hover { color: #fff; }
+        
+        @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0; } 100% { opacity: 1; } }
+        
+        .cheer-messages {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .msg-item {
+            font-size: 13px;
+            line-height: 1.4;
+            word-break: break-all;
+        }
+        .msg-id {
+            font-weight: bold;
+            color: var(--text-muted);
+            margin-right: 6px;
+        }
+        .msg-text {
+            color: #d2d6e1;
+        }
+        .msg-highlight {
+            color: var(--svs-red);
+            font-weight: bold;
+        }
+        .cheer-input-area {
+            padding: 12px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 8px;
+            background-color: #141517;
+            border-radius: 0 0 12px 12px;
+        }
+        .cheer-input-area input {
+            flex: 1;
+            background-color: var(--dive-dark);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 8px 12px;
+            color: #fff;
+            outline: none;
+            font-family: inherit;
+        }
+        .cheer-input-area button {
+            background-color: var(--dive-blue);
+            color: #000;
+            border: none;
+            border-radius: 4px;
+            padding: 0 14px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .cheer-input-area button:hover {
+            opacity: 0.9;
+        }
+        .cheer-messages::-webkit-scrollbar { width: 6px; }
+        .cheer-messages::-webkit-scrollbar-thumb { background: #3c3f4a; border-radius: 3px; }
+
+        /* 응원톡 열기 버튼 (숨겨진 상태일 때 보여짐) */
+        .open-chat-btn {
+            position: fixed;
+            right: 30px;
+            bottom: 30px;
+            background-color: var(--dive-blue);
+            color: #000;
+            padding: 12px 20px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,180,255,0.4);
+            display: none; /* 초기 상태 숨김 */
+            z-index: 1000;
+            border: none;
+        }
+        .open-chat-btn:hover { background-color: #009ce0; }
+
+        /* =========================================
+           BGM 플레이어 (Floating Widget - 좌측 하단)
+           ========================================= */
+        .bgm-player-widget {
+            position: fixed;
+            left: 30px;
+            bottom: 30px;
+            background-color: var(--dive-dark);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            z-index: 1000;
+        }
+        .bgm-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .bgm-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: var(--dive-blue);
+        }
+        .bgm-artist {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+        .bgm-player-widget audio {
+            height: 32px;
+            outline: none;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header class="global-header">
+        <div class="logo"><span>DIVE</span> e스포츠</div>
+    </header>
+
+    <nav class="gnb">
+        <ul>
+            <li>e스포츠 홈</li>
+            <li class="active">리그 오브 레전드</li>
+        </ul>
+    </nav>
+
+    <nav class="lnb">
+        <ul>
+            <li class="active" onclick="switchTab('home', this)">홈</li>
+            <li onclick="switchTab('schedule', this)">일정/결과</li>
+            <li onclick="switchTab('vod', this)">영상</li>
+            <li onclick="switchTab('stats', this)">기록</li>
+            <li onclick="switchTab('news', this)">뉴스</li>
+        </ul>
+    </nav>
+
+    <main class="content">
+
+        <div id="home" class="tab-content active">
+            <h2 class="section-title">오늘의 핫이슈</h2>
+            <div class="match-card" style="margin-bottom: 30px; border-color: var(--dive-blue);">
+                <div style="text-align: center; width: 100%;">
+                    <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 10px;">KCL 2026 스프링 - 2라운드 3주차 (Match of the Week)</div>
+                    <div class="match-teams">
+                        <div style="color: #fff;">SVS 세이버즈</div>
+                        <div style="font-size: 18px; color: var(--text-muted);">VS</div>
+                        <div style="color: #fff;">LMN 루미너스</div>
+                    </div>
+                    <div style="margin-top: 15px; font-size: 14px; color: var(--dive-blue);">"단두대 매치! 10위와 9위, 유일한 먹잇감을 잡아라!"</div>
+                </div>
+            </div>
+            
+            <h2 class="section-title">많이 본 뉴스</h2>
+            <div class="news-list">
+                <div class="news-item" onclick="switchTab('news', document.querySelectorAll('.lnb li')[4])">
+                    <div>
+                        <div class="news-title">세이버즈 하루(Haru), "이적 안 합니다. 저는 세이버즈 선수입니다."</div>
+                        <div class="news-desc">팀의 에이스 김도윤이 최근 불거진 타 팀 이적 루머를 단호하게 일축하며 팬들의 눈시울을 붉혔다.</div>
+                    </div>
+                </div>
+                <div class="news-item" onclick="switchTab('news', document.querySelectorAll('.lnb li')[4])">
+                    <div>
+                        <div class="news-title">도현 감독 또 위경련으로 병원행... "과정은 정말 좋았는데"</div>
+                        <div class="news-desc">세이버즈의 이도현 감독이 경기 직후 인터뷰 중 복통을 호소했다. 코치 영수는 "데이터상으로는 우리가 이겼다"며 아쉬움을 토로했다.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="schedule" class="tab-content">
+            <h2 class="section-title">KCL 2026 스프링 - 세이버즈 경기 결과</h2>
+            
+            <div class="match-card">
+                <div class="match-date">03.25 (수) 17:00</div>
+                <div class="match-teams">
+                    <span>SVS</span>
+                    <span class="score lose">0 : 2</span>
+                    <span>ARC</span>
+                </div>
+                <div style="width: 150px; text-align: right;"><span class="badge bg-red">패배</span></div>
+            </div>
+
+            <div class="match-card">
+                <div class="match-date">03.21 (토) 19:30</div>
+                <div class="match-teams">
+                    <span>HXA</span>
+                    <span class="score">2 : 1</span>
+                    <span>SVS</span>
+                </div>
+                <div style="width: 150px; text-align: right;"><span class="badge bg-red">패배</span></div>
+            </div>
+
+            <div class="match-card" style="border-left: 4px solid var(--dive-blue);">
+                <div class="match-date">03.29 (일) 17:00</div>
+                <div class="match-teams">
+                    <span>LMN</span>
+                    <span style="padding: 0 20px; font-size: 20px; color: #888;">VS</span>
+                    <span>SVS</span>
+                </div>
+                <div style="width: 150px; text-align: right;"><span class="badge bg-gray">예정</span></div>
+            </div>
+        </div>
+
+        <div id="vod" class="tab-content">
+            <h2 class="section-title">핫클립 & 하이라이트</h2>
+            <div class="vod-grid">
+                <div class="vod-card">
+                    <div class="vod-thumb">
+                        ▶ 영상 썸네일
+                        <div class="vod-time">03:15</div>
+                    </div>
+                    <div class="vod-info">
+                        <span class="badge bg-blue">명장면</span>
+                        <div class="vod-title">[SVS vs ARC] 하루(Haru)의 눈물겨운 1대4 수성, 넥서스는 결국...</div>
+                        <div class="vod-views">조회수 12.4만 • 2일 전</div>
+                    </div>
+                </div>
+                <div class="vod-card">
+                    <div class="vod-thumb">
+                        ▶ 영상 썸네일
+                        <div class="vod-time">01:20</div>
+                    </div>
+                    <div class="vod-info">
+                        <span class="badge bg-red">이슈</span>
+                        <div class="vod-title">건우(GunWoo), 아르카나 솔킬 따고 의자 돌리다 헤드셋 뽑힌 사건</div>
+                        <div class="vod-views">조회수 45.1만 • 2일 전</div>
+                    </div>
+                </div>
+                <div class="vod-card">
+                    <div class="vod-thumb">
+                        ▶ 영상 썸네일
+                        <div class="vod-time">00:45</div>
+                    </div>
+                    <div class="vod-info">
+                        <span class="badge bg-gray">인터뷰</span>
+                        <div class="vod-title">쿠키(Cookie): "0/7/0? 다음 한타 때 이기면 되잖아요 ㅋㅋ" (해맑음)</div>
+                        <div class="vod-views">조회수 8.9만 • 1주일 전</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="stats" class="tab-content">
+            <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                <button style="padding: 8px 16px; background: var(--dive-blue); color: #000; border: none; border-radius: 4px; font-weight: bold;">팀 순위</button>
+                <button style="padding: 8px 16px; background: #2b2d36; color: #fff; border: none; border-radius: 4px;">선수 스탯</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 8%;">순위</th>
+                        <th class="col-team">팀</th>
+                        <th>승</th><th>패</th><th>득실차</th><th>KDA</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>1</td>
+                        <td class="col-team"><div class="team-info"><div class="team-logo">ARC</div><span class="team-name">아르카나</span></div></td>
+                        <td>14</td><td>1</td><td style="color: var(--dive-blue);">+24</td><td>6.8</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td class="col-team"><div class="team-info"><div class="team-logo">STM</div><span class="team-name">스톰</span></div></td>
+                        <td>12</td><td>3</td><td style="color: var(--dive-blue);">+18</td><td>5.2</td>
+                    </tr>
+                    <tr>
+                        <td>8</td>
+                        <td class="col-team"><div class="team-info"><div class="team-logo">VLK</div><span class="team-name">발키리</span></div></td>
+                        <td>5</td><td>10</td><td style="color: var(--svs-red);">-10</td><td>2.1</td>
+                    </tr>
+                    <tr>
+                        <td>9</td>
+                        <td class="col-team"><div class="team-info"><div class="team-logo">LMN</div><span class="team-name">루미너스</span></div></td>
+                        <td>2</td><td>13</td><td style="color: var(--svs-red);">-18</td><td>1.5</td>
+                    </tr>
+                    <tr class="my-team-row">
+                        <td style="color: var(--svs-red); font-weight: bold;">10</td>
+                        <td class="col-team">
+                            <div class="team-info">
+                                <div class="team-logo" style="background: var(--svs-red);">SVS</div>
+                                <span class="team-name" style="color: var(--svs-red);">세이버즈</span>
+                            </div>
+                        </td>
+                        <td>1</td><td>14</td><td style="color: var(--svs-red);">-25</td><td>0.8</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div id="news" class="tab-content">
+            <h2 class="section-title">KCL 최신 뉴스</h2>
+            <div class="news-list">
+                <div class="news-item">
+                    <div>
+                        <div class="news-title">아르카나(ARC) 카이저, "세이버즈전? 편하게 스크림하듯 했습니다."</div>
+                        <div class="news-desc">어제 열린 ARC와 SVS의 경기 직후 인터뷰에서 카이저는 악의 없이 해맑은 얼굴로 도발 아닌 도발을 시전해 세이버즈 팬들의 혈압을 올렸다.</div>
+                        <div class="news-meta">DIVE e스포츠 • 김기자 • 1시간 전</div>
+                    </div>
+                </div>
+                <div class="news-item">
+                    <div>
+                        <div class="news-title">세이버즈 하루(Haru), "이적 안 합니다. 저는 세이버즈 선수입니다."</div>
+                        <div class="news-desc">계속되는 연패 속에서도 압도적인 폼을 유지하고 있는 미드라이너 하루. 타 팀 템퍼링 루머에 대해 그는 로봇처럼 단호한 표정으로 잔류를 선언했다.</div>
+                        <div class="news-meta">DIVE e스포츠 • 박기자 • 4시간 전</div>
+                    </div>
+                </div>
+                <div class="news-item">
+                    <div>
+                        <div class="news-title">도현 감독 또 위경련으로 병원행... 코치 영수 "수치상으론 이겼다"</div>
+                        <div class="news-desc">5년 연속 꼴찌를 기록 중인 세이버즈의 벤치가 바람 잘 날이 없다. 도현 감독은 밴픽 종료 후 식은땀을 흘리며 대기실로 향했다.</div>
+                        <div class="news-meta">DIVE e스포츠 • 최기자 • 어제</div>
+                    </div>
+                </div>
+                <div class="news-item">
+                    <div>
+                        <div class="news-title">[이슈] 스톰 원딜 블레이즈, 경기 중 쿠키에게 "형 우리 팀 올래요?" 진심 질문 논란</div>
+                        <div class="news-desc">전체 채팅으로 농담처럼 건넨 말이었지만, 쿠키는 "ㅋㅋ 담판 이기고 갈게"라며 긍정 몬스터다운 답변을 남겨 화제가 되었다.</div>
+                        <div class="news-meta">DIVE e스포츠 • 이기자 • 2일 전</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <button class="open-chat-btn" id="openChatBtn" onclick="toggleChat()">💬 응원톡 켜기</button>
+
+    <div class="bgm-player-widget">
+        <div class="bgm-info">
+            <span class="bgm-title">▶ 세이버즈 테마곡</span>
+            <span class="bgm-artist">SVS - Victory</span>
+        </div>
+        <audio controls src="victory.mp3">
+            브라우저가 오디오 재생을 지원하지 않습니다.
+        </audio>
+    </div>
+
+    <div class="cheer-talk-widget" id="chatWidget">
+        <div class="cheer-header">
+            <div class="header-title-wrap">
+                SVS 갤러리 톡 <span class="live-dot"></span>
+            </div>
+            <button class="close-btn" onclick="toggleChat()">×</button>
+        </div>
+        <div class="cheer-messages" id="chatMessages">
+            <div class="msg-item"><span class="msg-id">ㅇㅇ(223.39)</span> <span class="msg-text">아 낼 루미너스한테 지면 걍 팀 해체해라 록 씹련아 낼 건우한테 솔킬따이면 트럭보냄 ㅡㅡ</span></div>
+            <div class="msg-item"><span class="msg-id">세이버즈악귀</span> <span class="msg-text">윗댓 루미너스 좆밥련이 어딜 비비노 ㅋㅋ 낼 건우가 느그 탑 찢고 3분동안 아가리 털어줄게 ^^</span></div>
+            <div class="msg-item"><span class="msg-id">황르카나</span> <span class="msg-text">카이저 인터뷰 봤냐? "스크림하듯 했습니다" 캬 ㅋㅋㅋㅋ 대 황 카 이 저 ㅋㅋㅋㅋ</span></div>
+            <div class="msg-item"><span class="msg-id">ㅇㅇ(118.235)</span> <span class="msg-text">아르카나견들 또 깝치네 ㅆㅂ 서머때 우리 스톰한테 개같이 대가리 깨질 준비나 해라 凸</span></div>
+            <div class="msg-item"><span class="msg-id">황르카나</span> <span class="msg-text">긁? ㅋㅋㅋㅋ 만년 2등딱 스톰년아 우승컵이나 냄새맡고 와라 ㅋㅋㅋㅋ</span></div>
+            <div class="msg-item"><span class="msg-id">헥사팬텀</span> <span class="msg-text">SVS전은 우리 팬텀이 뉴메타 실험픽으로 놀아줘도 쳐바르는데 루미너스 새끼들은 왜 단두대매치라고 엄살임? ㅋㅋ</span></div>
+            <div class="msg-item"><span class="msg-id">하루야도망쳐</span> <span class="msg-text">아 ㅆㅂ 타팀충 새끼들 갤기장에서 좀 꺼져라 안그래도 1승 14패라 좆같은데</span></div>
+            <div class="msg-item"><span class="msg-id">ㅇㅇ(14.52)</span> <span class="msg-text">쿠키련은 블레이즈가 오라할때 걍 가지 왜 남아서 0/7/0 쳐박고 쪼개고있냐 아오 복장터져 ㅋㅋㅋㅋ</span></div>
+            <div class="msg-item"><span class="msg-id">스톰블레이즈팬</span> <span class="msg-text">쿠키 선수 진심으로 모십니다. SVS 같은 똥통에서 썩지 마시고 제발 스톰으로 와주세요 ㅠㅠ</span></div>
+            <div class="msg-item"><span class="msg-id">대깨세</span> <span class="msg-text msg-highlight">씨발련들아 쿠키 하루 건들지마!!!!! 세이버즈 해체 절대 안돼!!!! 니들은 내 인생이야!!!! 1승 가즈아!!!!</span></div>
+        </div>
+        <div class="cheer-input-area">
+            <input type="text" id="chatInput" placeholder="채팅을 입력하세요 (엔터 전송)">
+            <button onclick="sendChat()">전송</button>
+        </div>
+    </div>
+
+    <script>
+        // 1. 탭 전환 기능
+        function switchTab(tabId, clickedElement) {
+            const tabs = document.querySelectorAll('.lnb li');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            clickedElement.classList.add('active');
+
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        // 2. 응원톡 위젯 켜기/끄기 기능
+        function toggleChat() {
+            const widget = document.getElementById('chatWidget');
+            const openBtn = document.getElementById('openChatBtn');
+            
+            if (widget.style.display === 'none') {
+                widget.style.display = 'flex';
+                openBtn.style.display = 'none';
+            } else {
+                widget.style.display = 'none';
+                openBtn.style.display = 'block';
+            }
+        }
+
+        // 3. 응원톡 입력 및 전송 기능
+        function sendChat() {
+            const inputField = document.getElementById('chatInput');
+            const messageText = inputField.value.trim();
+            
+            if (messageText !== "") {
+                const chatContainer = document.getElementById('chatMessages');
+                
+                // 새로운 메시지 요소 생성
+                const newMsg = document.createElement('div');
+                newMsg.className = 'msg-item';
+                
+                // 아이디는 유동(본인)으로 고정, 텍스트는 입력값으로 설정
+                newMsg.innerHTML = `<span class="msg-id">ㅇㅇ(본인)</span> <span class="msg-text">${messageText}</span>`;
+                
+                // 컨테이너에 추가
+                chatContainer.appendChild(newMsg);
+                
+                // 입력창 초기화 및 스크롤 맨 아래로 이동
+                inputField.value = "";
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }
+        }
+
+        // 4. 엔터키로 전송하게 만들기
+        document.getElementById('chatInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendChat();
+            }
+        });
+    </script>
+</body>
+</html>
